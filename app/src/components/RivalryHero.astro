@@ -119,16 +119,34 @@ const entity2Image = entity2.images?.[0]?.url;
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
-  import { drawPortrait } from "../lib/portrait";
+  import { drawPortrait, stageForHealth, type DamageStage } from "../lib/portrait";
+  import { HEALTH_EVENT, type HealthChange } from "../lib/fight";
 
   gsap.registerPlugin(ScrollTrigger);
 
+  const stages: Record<string, DamageStage> = {};
+
+  const redraw = (canvas: HTMLCanvasElement, stage: DamageStage) => {
+    const { src, initials = "", color = "#333" } = canvas.dataset;
+    drawPortrait(canvas, src || undefined, initials, color, stage);
+  };
+
   const drawPortraits = () => {
     document.querySelectorAll<HTMLCanvasElement>("canvas.portrait").forEach((canvas) => {
-      const { src, initials = "", color = "#333" } = canvas.dataset;
-      drawPortrait(canvas, src || undefined, initials, color);
+      stages[canvas.dataset.fighter ?? ""] = 0;
+      redraw(canvas, 0);
     });
   };
+
+  // Portraits get more battered as health crosses each stage threshold.
+  window.addEventListener(HEALTH_EVENT, (e) => {
+    const { fighter, health } = (e as CustomEvent<HealthChange>).detail;
+    const stage = stageForHealth(health);
+    if (stages[fighter] === stage) return;
+    stages[fighter] = stage;
+    const canvas = document.querySelector<HTMLCanvasElement>(`canvas.portrait[data-fighter="${fighter}"]`);
+    if (canvas) redraw(canvas, stage);
+  });
 
   const initAnimations = () => {
     const tl = gsap.timeline({
