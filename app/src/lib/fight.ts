@@ -1,6 +1,5 @@
 // Client-side fight state: health drops as timeline events scroll past.
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export type Fighter = "entity1" | "entity2";
 
@@ -19,15 +18,19 @@ function applyHealth(fighter: Fighter, health: number, wasHit: boolean) {
   window.dispatchEvent(new CustomEvent<HealthChange>(HEALTH_EVENT, { detail: { fighter, health } }));
 }
 
+// An event lands once its top scrolls above this fraction of the viewport.
+const HIT_LINE = 0.7;
+
 export function initHealthDrain() {
-  gsap.registerPlugin(ScrollTrigger);
   const events = Array.from(document.querySelectorAll<HTMLElement>(".fight-event"));
-  const passed = new Set<HTMLElement>();
   const health: Record<Fighter, number> = { entity1: 100, entity2: 100 };
 
-  const recompute = () => {
+  // Measured live: the shrinking hero header moves the timeline as you scroll.
+  const update = () => {
+    const line = window.innerHeight * HIT_LINE;
     const next: Record<Fighter, number> = { entity1: 100, entity2: 100 };
-    for (const el of passed) {
+    for (const el of events) {
+      if (el.getBoundingClientRect().top >= line) continue;
       next.entity1 -= Number(el.dataset.hit1 ?? 0);
       next.entity2 -= Number(el.dataset.hit2 ?? 0);
     }
@@ -39,12 +42,13 @@ export function initHealthDrain() {
     }
   };
 
-  for (const el of events) {
-    ScrollTrigger.create({
-      trigger: el,
-      start: "top 70%",
-      onEnter: () => { passed.add(el); recompute(); },
-      onLeaveBack: () => { passed.delete(el); recompute(); },
-    });
-  }
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  update();
 }
