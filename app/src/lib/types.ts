@@ -30,6 +30,8 @@ export interface TimelineEvent {
   confidence: number;
   has_multiple_sources: boolean;
   has_primary_source: boolean;
+  damage?: number; // overrides the damage implied by rivalry_relevance
+  target?: "entity1" | "entity2" | "both"; // overrides who takes the hit
 }
 
 export interface RivalryData {

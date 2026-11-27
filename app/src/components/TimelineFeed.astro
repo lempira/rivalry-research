@@ -1,5 +1,6 @@
 ---
 import type { TimelineEvent, Entity } from '../lib/types';
+import { computeHits } from '../lib/damage';
 
 interface Props {
   timeline: TimelineEvent[];
@@ -11,6 +12,7 @@ const { timeline, entity1, entity2 } = Astro.props;
 
 // Sort events by date
 const sortedTimeline = [...timeline].sort((a, b) => a.date.localeCompare(b.date));
+const hits = computeHits(sortedTimeline);
 
 // Helper for alignment based on entity
 // Top Header Entity (Entity 1) -> Right Side in Header -> Right Aligned Feed
@@ -44,14 +46,14 @@ const getEventStyle = (eventId: string | "both") => {
 };
 ---
 
-<div class="relative w-full max-w-4xl mx-auto py-12 flex flex-col gap-12">
+<div class="relative w-full max-w-4xl mx-auto pt-12 pb-[60vh] flex flex-col gap-12">
   
-  {sortedTimeline.map((event) => {
+  {sortedTimeline.map((event, i) => {
     const style = getEventStyle(event.entity_id);
     const isBoth = event.entity_id === 'both';
     
     return (
-      <div class={`w-full flex flex-col ${style.containerAlign}`}>
+      <div class={`fight-event w-full flex flex-col ${style.containerAlign}`} data-hit1={hits[i].entity1} data-hit2={hits[i].entity2}>
         
         <!-- Event Content Container -->
         <div class={`
@@ -85,3 +87,8 @@ const getEventStyle = (eventId: string | "both") => {
     );
   })}
 </div>
+
+<script>
+  import { initHealthDrain } from '../lib/fight';
+  initHealthDrain();
+</script>
