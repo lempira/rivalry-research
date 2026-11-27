@@ -1,6 +1,7 @@
 ---
 import type { TimelineEvent, Entity } from '../lib/types';
 import { computeHits } from '../lib/damage';
+import { sortTimeline } from '../lib/timeline';
 
 interface Props {
   timeline: TimelineEvent[];
@@ -10,8 +11,7 @@ interface Props {
 
 const { timeline, entity1, entity2 } = Astro.props;
 
-// Sort events by date
-const sortedTimeline = [...timeline].sort((a, b) => a.date.localeCompare(b.date));
+const sortedTimeline = sortTimeline(timeline);
 const hits = computeHits(sortedTimeline);
 
 // Helper for alignment based on entity
