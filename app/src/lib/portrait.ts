@@ -154,3 +154,28 @@ export function paintPortrait(canvas: HTMLCanvasElement, stage: DamageStage = 0)
     stage,
   );
 }
+
+/** Repaints a portrait at a new stage, fading the old look out over it with a hit flash. */
+export async function transitionPortrait(canvas: HTMLCanvasElement, stage: DamageStage) {
+  const { gsap } = await import("gsap");
+  const frame = canvas.parentElement;
+  if (!frame) return paintPortrait(canvas, stage);
+  if (getComputedStyle(frame).position === "static") frame.style.position = "relative";
+  frame.style.overflow = "hidden";
+
+  // Freeze the current look on a copy laid over the canvas.
+  const ghost = document.createElement("canvas");
+  ghost.width = canvas.width;
+  ghost.height = canvas.height;
+  ghost.getContext("2d")?.drawImage(canvas, 0, 0);
+  ghost.style.cssText = "position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none";
+  const flash = document.createElement("div");
+  flash.style.cssText = "position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none";
+  frame.append(ghost, flash);
+
+  await paintPortrait(canvas, stage);
+  gsap.timeline({ onComplete: () => { ghost.remove(); flash.remove(); } })
+    .to(flash, { opacity: 0.85, duration: 0.06, ease: "none" })
+    .to(flash, { opacity: 0, duration: 0.3, ease: "power2.out" })
+    .to(ghost, { opacity: 0, duration: 0.7, ease: "power1.inOut" }, 0.06);
+}

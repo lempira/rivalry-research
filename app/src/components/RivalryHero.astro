@@ -112,7 +112,7 @@ const { entity1, entity2, rivalryStart, rivalryEnd } = Astro.props;
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
-  import { paintPortrait, stageForHealth, type DamageStage } from "../lib/portrait";
+  import { transitionPortrait, stageForHealth, type DamageStage } from "../lib/portrait";
   import { HEALTH_EVENT, type HealthChange } from "../lib/fight";
 
   gsap.registerPlugin(ScrollTrigger);
@@ -126,7 +126,7 @@ const { entity1, entity2, rivalryStart, rivalryEnd } = Astro.props;
     if (stages[fighter] === stage) return;
     stages[fighter] = stage;
     const canvas = document.querySelector<HTMLCanvasElement>(`canvas.portrait[data-fighter="${fighter}"]`);
-    if (canvas) paintPortrait(canvas, stage);
+    if (canvas) transitionPortrait(canvas, stage);
   });
 
   const initAnimations = () => {
