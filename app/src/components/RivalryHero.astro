@@ -1,6 +1,6 @@
 ---
 import type { Entity } from '../lib/types';
-import { spriteFor } from '../lib/fighters';
+import FighterPortrait from './FighterPortrait.astro';
 
 interface Props {
   entity1: Entity;
@@ -11,14 +11,7 @@ interface Props {
 
 const { entity1, entity2, rivalryStart, rivalryEnd } = Astro.props;
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').slice(0, 2);
-
-const entity1Image = entity1.images?.[0]?.url;
-const entity2Image = entity2.images?.[0]?.url;
-
 // Entity 1 ends up on the right of the fight bar, entity 2 on the left.
-const entity1Sprite = spriteFor(entity1.id, 'right');
-const entity2Sprite = spriteFor(entity2.id, 'left');
 ---
 
 <!-- Fixed header: starts full screen, shrinks into the fight bar -->
@@ -36,7 +29,7 @@ const entity2Sprite = spriteFor(entity2.id, 'left');
         <div class="health"><div class="health-fill right-0" id="entity1-health"></div></div>
       </div>
       <div class="entity-avatar" id="entity1-img">
-        <canvas class="portrait" data-fighter="entity1" data-src={entity1Image} data-sprite={entity1Sprite?.src} data-mirror={entity1Sprite?.mirror ? "true" : undefined} data-initials={getInitials(entity1.label)} data-color="#2563eb" aria-label={entity1.label}></canvas>
+        <FighterPortrait entity={entity1} side="right" color="#2563eb" fighter="entity1" />
       </div>
     </div>
   </div>
@@ -45,7 +38,7 @@ const entity2Sprite = spriteFor(entity2.id, 'left');
   <div id="entity2-container" class="entity-pane bottom-0 pane-2">
     <div id="entity2-content" class="entity-content">
       <div class="entity-avatar" id="entity2-img">
-        <canvas class="portrait" data-fighter="entity2" data-src={entity2Image} data-sprite={entity2Sprite?.src} data-mirror={entity2Sprite?.mirror ? "true" : undefined} data-initials={getInitials(entity2.label)} data-color="#dc2626" aria-label={entity2.label}></canvas>
+        <FighterPortrait entity={entity2} side="left" color="#dc2626" fighter="entity2" />
       </div>
       <div class="fighter-info items-start" id="entity2-info">
         <h2 class="entity-name text-left" id="entity2-name">{entity2.label}</h2>
@@ -105,11 +98,6 @@ const entity2Sprite = spriteFor(entity2.id, 'left');
     box-shadow: 4px 4px 0 #000;
   }
 
-  .portrait {
-    @apply w-full h-full block;
-    image-rendering: pixelated;
-  }
-
   .vs-badge {
     @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-4xl text-red-500;
     text-shadow: 4px 4px 0 #fde047, 8px 8px 0 #000;
@@ -124,24 +112,12 @@ const entity2Sprite = spriteFor(entity2.id, 'left');
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
-  import { drawPortrait, stageForHealth, type DamageStage } from "../lib/portrait";
+  import { paintPortrait, stageForHealth, type DamageStage } from "../lib/portrait";
   import { HEALTH_EVENT, type HealthChange } from "../lib/fight";
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const stages: Record<string, DamageStage> = {};
-
-  const redraw = (canvas: HTMLCanvasElement, stage: DamageStage) => {
-    const { src, sprite, mirror, initials = "", color = "#333" } = canvas.dataset;
-    drawPortrait(canvas, { photo: src || undefined, sprite: sprite || undefined, mirror: mirror === "true", initials, color }, stage);
-  };
-
-  const drawPortraits = () => {
-    document.querySelectorAll<HTMLCanvasElement>("canvas.portrait").forEach((canvas) => {
-      stages[canvas.dataset.fighter ?? ""] = 0;
-      redraw(canvas, 0);
-    });
-  };
+  const stages: Record<string, DamageStage> = { entity1: 0, entity2: 0 };
 
   // Portraits get more battered as health crosses each stage threshold.
   window.addEventListener(HEALTH_EVENT, (e) => {
@@ -150,7 +126,7 @@ const entity2Sprite = spriteFor(entity2.id, 'left');
     if (stages[fighter] === stage) return;
     stages[fighter] = stage;
     const canvas = document.querySelector<HTMLCanvasElement>(`canvas.portrait[data-fighter="${fighter}"]`);
-    if (canvas) redraw(canvas, stage);
+    if (canvas) paintPortrait(canvas, stage);
   });
 
   const initAnimations = () => {
@@ -190,14 +166,9 @@ const entity2Sprite = spriteFor(entity2.id, 'left');
     tl.to("#rivalry-period", { opacity: 0, y: -50, display: "none", ease: "none" }, 0);
   };
 
-  const init = () => {
-    drawPortraits();
-    initAnimations();
-  };
-
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    init();
+    initAnimations();
   } else {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', initAnimations);
   }
 </script>

@@ -14,23 +14,41 @@ rivalries.sort((a, b) => {
 ---
 
 <Layout>
-  <main class="container mx-auto px-4 py-8">
+  <main class="arcade-home">
     <header class="mb-12 text-center">
-      <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl mb-4">
-        Historical Rivalries
-      </h1>
+      <h1 class="title">Choose your rivalry</h1>
+      <p class="subtitle">Historical rivalries, fought one event at a time</p>
     </header>
 
     {rivalries.length > 0 ? (
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
         {rivalries.map((rivalry) => (
           <RivalryCard rivalry={rivalry} />
         ))}
       </div>
     ) : (
-      <div class="text-center py-12 text-gray-500">
+      <div class="text-center py-12 text-gray-400">
         <p>No rivalry data found. Please check your backend data source.</p>
       </div>
     )}
   </main>
 </Layout>
+
+<style>
+  @reference "../styles/global.css";
+
+  .arcade-home {
+    @apply min-h-screen px-4 py-12;
+    background: #0b0b1e;
+    font-family: "Press Start 2P", monospace;
+  }
+
+  .title {
+    @apply text-2xl sm:text-4xl text-yellow-300 uppercase mb-4 leading-snug;
+    text-shadow: 4px 4px 0 #b91c1c, 8px 8px 0 #000;
+  }
+
+  .subtitle {
+    @apply text-[10px] text-gray-300 uppercase;
+  }
+</style>

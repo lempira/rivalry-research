@@ -144,3 +144,13 @@ export async function drawPortrait(canvas: HTMLCanvasElement, source: PortraitSo
   ctx.filter = "none";
   drawDamage(ctx, w, h, stage, source.initials + source.color);
 }
+
+/** Repaints a portrait canvas rendered by FighterPortrait from its data attributes. */
+export function paintPortrait(canvas: HTMLCanvasElement, stage: DamageStage = 0) {
+  const { src, sprite, mirror, initials = "", color = "#333" } = canvas.dataset;
+  return drawPortrait(
+    canvas,
+    { photo: src || undefined, sprite: sprite || undefined, mirror: mirror === "true", initials, color },
+    stage,
+  );
+}
