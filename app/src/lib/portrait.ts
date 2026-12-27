@@ -74,9 +74,11 @@ function drawCover(ctx: CanvasRenderingContext2D, w: number, h: number, img: HTM
 function drawDamage(ctx: CanvasRenderingContext2D, w: number, h: number, stage: DamageStage, seed: string) {
   if (stage === 0) return;
   const rand = seeded(seed);
+  // Marks are sized for a 32 px portrait; scale them up for larger sprites.
+  const k = Math.max(1, Math.round(w / 32));
   const px = (fx: number, fy: number, color: string, size = 1) => {
     ctx.fillStyle = color;
-    ctx.fillRect(Math.floor(fx * w), Math.floor(fy * h), size, size);
+    ctx.fillRect(Math.floor(fx * w), Math.floor(fy * h), size * k, size * k);
   };
 
   // Bruises around the face area.
@@ -85,12 +87,12 @@ function drawDamage(ctx: CanvasRenderingContext2D, w: number, h: number, stage: 
     const bx = 0.3 + rand() * 0.4;
     const by = 0.2 + rand() * 0.25;
     px(bx, by, "rgba(91, 33, 182, 0.55)", 2);
-    px(bx + 1 / w, by + 1 / h, "rgba(190, 24, 93, 0.45)", 1);
+    px(bx + k / w, by + k / h, "rgba(190, 24, 93, 0.45)", 1);
   }
 
   // Cracks across the frame.
   ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = k;
   const cracks = stage === 1 ? 1 : 3;
   for (let i = 0; i < cracks; i++) {
     let x = Math.floor(rand() * w);
@@ -98,8 +100,8 @@ function drawDamage(ctx: CanvasRenderingContext2D, w: number, h: number, stage: 
     ctx.beginPath();
     ctx.moveTo(x + 0.5, y);
     while (y < h) {
-      x += Math.round((rand() - 0.5) * 3);
-      y += 2 + Math.floor(rand() * 3);
+      x += Math.round((rand() - 0.5) * 3) * k;
+      y += (2 + Math.floor(rand() * 3)) * k;
       ctx.lineTo(x + 0.5, y);
     }
     ctx.stroke();
@@ -113,22 +115,32 @@ function drawDamage(ctx: CanvasRenderingContext2D, w: number, h: number, stage: 
   }
 }
 
-export async function drawPortrait(
-  canvas: HTMLCanvasElement,
-  src: string | undefined,
-  initials: string,
-  color: string,
-  stage: DamageStage = 0,
-) {
-  const [w, h] = STAGE_SIZE[stage];
-  const img = src ? await loadImage(src) : null;
+export interface PortraitSource {
+  photo?: string;
+  sprite?: string; // ready-made pixel art, drawn at its own resolution
+  mirror?: boolean;
+  initials: string;
+  color: string;
+}
+
+export async function drawPortrait(canvas: HTMLCanvasElement, source: PortraitSource, stage: DamageStage = 0) {
+  const sprite = source.sprite ? await loadImage(source.sprite) : null;
+  const photo = !sprite && source.photo ? await loadImage(source.photo) : null;
+  const [w, h] = sprite ? [sprite.naturalWidth, sprite.naturalHeight] : STAGE_SIZE[stage];
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  ctx.imageSmoothingEnabled = !sprite; // keep sprite pixels crisp; smooth photos as they shrink
   ctx.filter = STAGE_FILTER[stage];
-  if (img) drawCover(ctx, w, h, img);
-  else drawInitials(ctx, w, h, initials, color);
+  if (source.mirror) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+  }
+  if (sprite) ctx.drawImage(sprite, 0, 0);
+  else if (photo) drawCover(ctx, w, h, photo);
+  else drawInitials(ctx, w, h, source.initials, source.color);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.filter = "none";
-  drawDamage(ctx, w, h, stage, initials + color);
+  drawDamage(ctx, w, h, stage, source.initials + source.color);
 }
