@@ -7,31 +7,55 @@ interface Props {
   side: 'left' | 'right'; // which side of the matchup, so a sprite faces its opponent
   color: string; // background for the initials fallback
   fighter?: string; // data-fighter key used by the fight page's health events
+  transitionName?: string; // shared with the same portrait on the other page, so it morphs across
 }
 
-const { entity, side, color, fighter } = Astro.props;
+const { entity, side, color, fighter, transitionName } = Astro.props;
 const photo = entity.images?.[0]?.url;
 const sprite = spriteFor(entity.id, side);
 const initials = entity.label.split(' ').map((n) => n[0]).join('').slice(0, 2);
+const base = sprite?.src ?? photo;
 ---
 
-<canvas
-  class="portrait"
-  data-fighter={fighter}
-  data-src={photo}
-  data-sprite={sprite?.src}
-  data-mirror={sprite?.mirror ? 'true' : undefined}
-  data-initials={initials}
-  data-color={color}
-  aria-label={entity.label}
-></canvas>
+<div class="portrait-frame" style={transitionName ? `view-transition-name: ${transitionName}` : undefined}>
+  <!-- Shown until the canvas paints, so page transitions never capture an empty frame -->
+  {base && <img class:list={['portrait-base', { mirrored: sprite?.mirror }]} src={base} alt="" />}
+  <canvas
+    class="portrait"
+    data-fighter={fighter}
+    data-src={photo}
+    data-sprite={sprite?.src}
+    data-mirror={sprite?.mirror ? 'true' : undefined}
+    data-initials={initials}
+    data-color={color}
+    aria-label={entity.label}
+  ></canvas>
+</div>
 
 <style>
+  .portrait-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .portrait-base,
   .portrait {
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
+  }
+
+  .portrait-base {
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+
+  .mirrored {
+    transform: scaleX(-1);
   }
 </style>
 

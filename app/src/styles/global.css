@@ -1,1 +1,10 @@
 @import "tailwindcss";
+/* Animate between pages: elements sharing a view-transition-name morph across. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

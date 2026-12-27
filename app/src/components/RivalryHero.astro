@@ -1,6 +1,7 @@
 ---
 import type { Entity } from '../lib/types';
 import FighterPortrait from './FighterPortrait.astro';
+import { generateSlug } from '../lib/rivalry';
 
 interface Props {
   entity1: Entity;
@@ -10,6 +11,9 @@ interface Props {
 }
 
 const { entity1, entity2, rivalryStart, rivalryEnd } = Astro.props;
+
+// Matches the home page card, so its portraits morph into this header.
+const slug = generateSlug(entity1.label, entity2.label);
 
 // Entity 1 ends up on the right of the fight bar, entity 2 on the left.
 ---
@@ -29,7 +33,7 @@ const { entity1, entity2, rivalryStart, rivalryEnd } = Astro.props;
         <div class="health"><div class="health-fill right-0" id="entity1-health"></div></div>
       </div>
       <div class="entity-avatar" id="entity1-img">
-        <FighterPortrait entity={entity1} side="right" color="#2563eb" fighter="entity1" />
+        <FighterPortrait entity={entity1} side="right" color="#2563eb" fighter="entity1" transitionName={`${slug}-entity1`} />
       </div>
     </div>
   </div>
@@ -38,7 +42,7 @@ const { entity1, entity2, rivalryStart, rivalryEnd } = Astro.props;
   <div id="entity2-container" class="entity-pane bottom-0 pane-2">
     <div id="entity2-content" class="entity-content">
       <div class="entity-avatar" id="entity2-img">
-        <FighterPortrait entity={entity2} side="left" color="#dc2626" fighter="entity2" />
+        <FighterPortrait entity={entity2} side="left" color="#dc2626" fighter="entity2" transitionName={`${slug}-entity2`} />
       </div>
       <div class="fighter-info items-start" id="entity2-info">
         <h2 class="entity-name text-left" id="entity2-name">{entity2.label}</h2>

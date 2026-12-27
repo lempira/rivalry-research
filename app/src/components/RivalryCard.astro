@@ -10,7 +10,8 @@ interface Props {
 const { rivalry } = Astro.props;
 const { entity1, entity2, rivalry_period_start, rivalry_period_end } = rivalry;
 
-const href = `/rivalry/${generateSlug(entity1.label, entity2.label)}`;
+const slug = generateSlug(entity1.label, entity2.label);
+const href = `/rivalry/${slug}`;
 
 // Calculate Duration
 const startYear = parseInt(rivalry_period_start);
@@ -37,7 +38,7 @@ if (!isNaN(startYear) && !isNaN(endYear)) {
     <!-- Entity 1 on the left, facing right -->
     <div class="fighter">
       <div class="avatar">
-        <FighterPortrait entity={entity1} side="left" color="#2563eb" />
+        <FighterPortrait entity={entity1} side="left" color="#2563eb" transitionName={`${slug}-entity1`} />
       </div>
       <span class="name">{entity1.label}</span>
     </div>
@@ -47,7 +48,7 @@ if (!isNaN(startYear) && !isNaN(endYear)) {
     <!-- Entity 2 on the right, facing left -->
     <div class="fighter">
       <div class="avatar">
-        <FighterPortrait entity={entity2} side="right" color="#dc2626" />
+        <FighterPortrait entity={entity2} side="right" color="#dc2626" transitionName={`${slug}-entity2`} />
       </div>
       <span class="name">{entity2.label}</span>
     </div>
