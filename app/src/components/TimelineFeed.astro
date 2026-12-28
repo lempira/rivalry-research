@@ -2,6 +2,8 @@
 import type { TimelineEvent, Entity } from '../lib/types';
 import { computeHits } from '../lib/damage';
 import { sortTimeline } from '../lib/timeline';
+import { quotesFor, isFighter } from '../lib/voices';
+import FighterPortrait from './FighterPortrait.astro';
 
 interface Props {
   timeline: TimelineEvent[];
@@ -13,80 +15,184 @@ const { timeline, entity1, entity2 } = Astro.props;
 
 const sortedTimeline = sortTimeline(timeline);
 const hits = computeHits(sortedTimeline);
+const last = sortedTimeline.length - 1;
 
-// Helper for alignment based on entity
-// Top Header Entity (Entity 1) -> Right Side in Header -> Right Aligned Feed
-// Bottom Header Entity (Entity 2) -> Left Side in Header -> Left Aligned Feed
-// Note: The user said "based on their position in the header". 
-// In our header animation: 
-// Entity 1 moves to Right.
-// Entity 2 moves to Left.
-// So Entity 1 events should be Right Justified.
-// Entity 2 events should be Left Justified.
-const getEventStyle = (eventId: string | "both") => {
-  if (eventId === "entity1") {
-    return {
-      align: 'self-end',
-      textAlign: 'text-right',
-      containerAlign: 'items-end',
-    };
-  } else if (eventId === "entity2") {
-    return {
-      align: 'self-start',
-      textAlign: 'text-left',
-      containerAlign: 'items-start',
-    };
-  } else {
-    return {
-      align: 'self-center',
-      textAlign: 'text-center',
-      containerAlign: 'items-center',
-    };
-  }
-};
+// Entity 1 sits on the right of the fight bar and entity 2 on the left, so their events and lines do too.
+const sideOf = (who: string) => (who === 'entity1' ? 'right' : who === 'entity2' ? 'left' : 'center');
+const entityOf = (who: 'entity1' | 'entity2') => (who === 'entity1' ? entity1 : entity2);
+const colorOf = (who: 'entity1' | 'entity2') => (who === 'entity1' ? '#2563eb' : '#dc2626');
 ---
 
-<div class="relative w-full max-w-4xl mx-auto pt-12 pb-[60vh] flex flex-col gap-12">
-  
+<div class="feed">
   {sortedTimeline.map((event, i) => {
-    const style = getEventStyle(event.entity_id);
-    const isBoth = event.entity_id === 'both';
-    
+    const side = sideOf(event.entity_id);
+    const quotes = quotesFor(event, entity1, entity2);
+
     return (
-      <div class={`fight-event w-full flex flex-col ${style.containerAlign}`} data-hit1={hits[i].entity1} data-hit2={hits[i].entity2}>
-        
-        <!-- Event Content Container -->
-        <div class={`
-          w-[85%] md:w-[70%] 
-          ${style.textAlign}
-        `}>
-          
-          <!-- Year / Date -->
-          <div class="text-sm font-bold text-gray-400 mb-1 uppercase tracking-wider">
-            {event.date}
-          </div>
+      <div class={`fight-event event ${side}`} data-hit1={hits[i].entity1} data-hit2={hits[i].entity2}>
+        <div class="date">{event.date}</div>
+        {i === 0 && <div class="round">Round 1</div>}
+        {i === last && i !== 0 && <div class="round">Final round</div>}
+        {event.move && <div class="move">{event.move}</div>}
 
-          <!-- Description -->
-          <p class="text-lg md:text-xl text-gray-900 font-medium leading-relaxed">
-            {event.description}
-          </p>
+        <p class="desc">
+          {event.description}
+          {event.refs?.map((n) => <sup class="ref"><a href={`#ref-${n}`}>{n}</a></sup>)}
+        </p>
 
-          <!-- Quotes -->
-          {event.direct_quotes && event.direct_quotes.length > 0 && (
-            <div class={`mt-4 space-y-3 ${isBoth ? 'mx-auto' : ''}`}>
-              {event.direct_quotes.map(quote => (
-                <div class="text-gray-500 italic font-serif text-base">
-                  "{quote}"
+        {quotes.map((quote) => {
+          const refs = quote.refs?.map((n) => <sup class="ref"><a href={`#ref-${n}`}>{n}</a></sup>);
+          if (isFighter(quote.speaker)) {
+            const who = quote.speaker;
+            return (
+              <div class={`speaker ${sideOf(who)}`}>
+                <div class="avatar">
+                  <FighterPortrait entity={entityOf(who)} side={sideOf(who) as 'left' | 'right'} color={colorOf(who)} />
                 </div>
-              ))}
+                <div class="bubble">
+                  {quote.reported ? quote.text : `“${quote.text}”`}
+                  {refs}
+                  {quote.reported && <span class="tag">As reported</span>}
+                </div>
+              </div>
+            );
+          }
+          return (
+            <div class="announcer">
+              <span class="who">▶ {quote.speaker || 'From the sources'}</span>
+              <q>{quote.text}</q>
+              {refs}
             </div>
-          )}
-
-        </div>
+          );
+        })}
       </div>
     );
   })}
 </div>
+
+<style>
+  .feed {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 3rem 0 60vh;
+  }
+
+  .event { display: flex; flex-direction: column; }
+  .event.left { align-items: flex-start; }
+  .event.right { align-items: flex-end; text-align: right; }
+  .event.center { align-items: center; text-align: center; }
+
+  .date {
+    font-family: "Press Start 2P", monospace;
+    font-size: 12px;
+    color: #facc15;
+    text-shadow: 2px 2px 0 #000;
+    margin-bottom: 10px;
+  }
+
+  .round, .move {
+    font-family: "Press Start 2P", monospace;
+    text-transform: uppercase;
+    line-height: 1.5;
+    margin: 4px 0 10px;
+  }
+  .round { font-size: 20px; color: #facc15; text-shadow: 3px 3px 0 #b91c1c, 6px 6px 0 #000; }
+  .move { font-size: 15px; color: #fff; text-shadow: 3px 3px 0 #b91c1c, 5px 5px 0 #000; }
+  .event.left .move { color: #fca5a5; }
+  .event.right .move { color: #93c5fd; }
+
+  .desc {
+    max-width: 85%;
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: #d1d5db;
+  }
+
+  .speaker {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    max-width: 92%;
+    margin-top: 14px;
+  }
+  .speaker.left { align-self: flex-start; text-align: left; }
+  .speaker.right { align-self: flex-end; flex-direction: row-reverse; text-align: left; }
+
+  .avatar {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 80px;
+    border: 2px solid #fff;
+    background: #000;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .bubble {
+    position: relative;
+    background: #fff;
+    color: #111;
+    border: 3px solid #000;
+    border-radius: 22px;
+    box-shadow: 4px 4px 0 #000;
+    padding: 12px 18px;
+    font-weight: 650;
+    line-height: 1.45;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    bottom: 14px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 3px solid #000;
+    transform: rotate(45deg);
+  }
+  .speaker.left .bubble::after { left: -9px; border-top: none; border-right: none; }
+  .speaker.right .bubble::after { right: -9px; border-bottom: none; border-left: none; }
+
+  .tag {
+    display: block;
+    margin-top: 6px;
+    font-family: "Press Start 2P", monospace;
+    font-size: 7px;
+    color: #6b7280;
+    text-transform: uppercase;
+  }
+
+  .announcer {
+    max-width: 85%;
+    margin-top: 14px;
+    padding: 12px 14px;
+    text-align: left;
+    background: #000;
+    border: 3px solid #facc15;
+    box-shadow: 4px 4px 0 #b91c1c;
+  }
+  .announcer .who {
+    display: block;
+    margin-bottom: 8px;
+    font-family: "Press Start 2P", monospace;
+    font-size: 8px;
+    color: #facc15;
+    text-transform: uppercase;
+  }
+  .announcer q { color: #fff; font-style: italic; }
+
+  .ref a {
+    margin-left: 3px;
+    font-family: "Press Start 2P", monospace;
+    font-size: 7px;
+    color: #facc15;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .bubble .ref a { color: #b45309; }
+</style>
 
 <script>
   import { initHealthDrain } from '../lib/fight';

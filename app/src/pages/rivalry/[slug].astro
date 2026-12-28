@@ -25,7 +25,7 @@ const { entity1, entity2, rivalry_period_start, rivalry_period_end, timeline } =
 ---
 
 <Layout>
-  <main class="min-h-screen bg-white">
+  <main class="fight-page">
     <!-- Hero Section with Scrollytelling Animation -->
     <RivalryHero 
       entity1={entity1} 
@@ -34,28 +34,37 @@ const { entity1, entity2, rivalry_period_start, rivalry_period_end, timeline } =
       rivalryEnd={rivalry_period_end}
     />
 
-    <!-- Content Section -->
     <div class="relative z-0 container mx-auto px-4 py-8">
-      
-      <!-- Back Link & Summary -->
       <div class="max-w-prose mx-auto mb-16">
-        <h2 class="text-2xl font-bold mb-4 mt-8">Summary</h2>
-        <p class="text-lg text-gray-700 leading-relaxed">
+        <h2 class="heading mt-8 mb-6">The story</h2>
+        <p class="text-lg text-gray-300 leading-relaxed">
           {rivalry.summary}
         </p>
       </div>
 
-      <!-- Timeline Feed -->
-      <div class="border-t border-gray-200 pt-8">
-        <h3 class="text-3xl font-bold text-center mb-8">Chronology of Conflict</h3>
-        
+      <div class="border-t-2 border-dashed border-gray-700 pt-10">
+        <h3 class="heading text-center">The fight</h3>
         <TimelineFeed 
           timeline={timeline}
           entity1={entity1}
           entity2={entity2}
         />
       </div>
-
     </div>
   </main>
 </Layout>
+
+<style>
+  .fight-page {
+    min-height: 100vh;
+    background: #0b0b1e;
+  }
+
+  .heading {
+    font-family: "Press Start 2P", monospace;
+    font-size: 16px;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 3px 3px 0 #000;
+  }
+</style>
