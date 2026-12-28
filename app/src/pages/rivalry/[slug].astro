@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import RivalryHero from '../../components/RivalryHero.astro';
 import TimelineFeed from '../../components/TimelineFeed.astro';
+import ReferenceList from '../../components/ReferenceList.astro';
 import { getAllRivalries, generateSlug } from '../../lib/rivalry';
 import type { RivalryData } from '../../lib/types';
 
@@ -50,6 +51,8 @@ const { entity1, entity2, rivalry_period_start, rivalry_period_end, timeline } =
           entity2={entity2}
         />
       </div>
+
+      <ReferenceList references={rivalry.references} />
     </div>
   </main>
 </Layout>

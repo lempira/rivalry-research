@@ -1,0 +1,16 @@
+---
+interface Props {
+  refs?: number[];
+}
+
+const { refs = [] } = Astro.props;
+---
+
+{refs.length > 0 && (
+  <sup class="ref">{refs.map((n, i) => <>{i > 0 && ','}<a href={`#ref-${n}`}>{n}</a></>)}</sup>
+)}
+
+<style>
+  .ref { margin-left: 3px; font-family: "Press Start 2P", monospace; font-size: 7px; color: var(--ref-color, #facc15); }
+  .ref a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>

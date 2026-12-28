@@ -1,0 +1,64 @@
+---
+import type { Reference } from '../lib/types';
+
+interface Props {
+  references?: Reference[];
+}
+
+const { references = [] } = Astro.props;
+
+// Escape the citation, then turn *asterisks* into italics for titles.
+const format = (citation: string) =>
+  citation
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*([^*]+)\*/g, '<i>$1</i>');
+---
+
+{references.length > 0 && (
+  <section class="references" id="references">
+    <h3>References</h3>
+    <ol>
+      {references.map((ref, i) => (
+        <li id={`ref-${i + 1}`}>
+          <Fragment set:html={format(ref.citation)} />
+          {ref.url && <>{' '}<a href={ref.url}>{ref.url}</a></>}
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .references {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 0 6rem;
+    border-top: 3px solid #facc15;
+    color: #d1d5db;
+    font-size: 0.95rem;
+  }
+
+  h3 {
+    margin: 0 0 1.25rem;
+    font-family: "Press Start 2P", monospace;
+    font-size: 12px;
+    color: #facc15;
+    text-transform: uppercase;
+  }
+
+  ol { margin: 0; padding-left: 1.5rem; list-style: decimal; }
+
+  /* APA hanging indent */
+  li {
+    margin-bottom: 0.75rem;
+    padding-left: 1.75rem;
+    text-indent: -1.75rem;
+    scroll-margin-top: 110px; /* clear the fixed fight bar */
+  }
+
+  li:target { color: #fff; background: #1f2937; }
+
+  a { color: #93c5fd; word-break: break-all; }
+</style>
