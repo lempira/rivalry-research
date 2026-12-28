@@ -18,6 +18,24 @@ export interface Entity {
   images?: Image[];
 }
 
+/** A line someone said or wrote, as shown in the timeline. */
+export interface Quote {
+  text: string;
+  /** "entity1" or "entity2" for the fighters, otherwise the name of whoever said it (blank if unknown). */
+  speaker: string;
+  /** True when the source reports what was said rather than quoting it. */
+  reported?: boolean;
+  /** Numbers of the rivalry's references that back this line. */
+  refs?: number[];
+}
+
+/** One entry in the rivalry's reference list. */
+export interface Reference {
+  /** APA citation; *asterisks* mark italics. */
+  citation: string;
+  url?: string;
+}
+
 export interface TimelineEvent {
   date: string;
   event_type: string;
@@ -32,6 +50,9 @@ export interface TimelineEvent {
   has_primary_source: boolean;
   damage?: number; // overrides the damage implied by rivalry_relevance
   target?: "entity1" | "entity2" | "both"; // overrides who takes the hit
+  quotes?: Quote[]; // attributed quotes; replaces direct_quotes when present
+  move?: string; // named move, only for the blows that turned the rivalry
+  refs?: number[]; // references backing the description
 }
 
 export interface RivalryData {
@@ -43,5 +64,5 @@ export interface RivalryData {
   rivalry_period_end: string;
   summary: string;
   timeline: TimelineEvent[];
-  // Include other fields as needed based on analysis.json
+  references?: Reference[]; // numbered from 1 in this order
 }
