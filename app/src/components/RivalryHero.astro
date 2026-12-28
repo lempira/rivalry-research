@@ -89,6 +89,7 @@ const slug = generateSlug(entity1.label, entity2.label);
   .health {
     @apply relative w-full h-4 bg-red-900 border-2 border-white;
     box-shadow: 2px 2px 0 #000;
+    opacity: 0; /* shown once the header becomes the fight bar */
   }
 
   .health-fill {
@@ -97,8 +98,9 @@ const slug = generateSlug(entity1.label, entity2.label);
 
   .entity-avatar {
     @apply shrink-0 border-4 border-white bg-black;
-    width: 160px;
-    height: 200px;
+    /* 4:5 portrait filling most of its half of the intro screen */
+    width: min(32vh, 44vw);
+    height: min(40vh, 55vw);
     box-shadow: 4px 4px 0 #000;
   }
 
@@ -167,6 +169,7 @@ const slug = generateSlug(entity1.label, entity2.label);
     }
 
     tl.to("#vs-badge", { fontSize: "14px", ease: "none" }, 0);
+    tl.to(".health", { opacity: 1, duration: 0.2, ease: "none" }, 0.3);
     tl.to("#rivalry-period", { opacity: 0, y: -50, display: "none", ease: "none" }, 0);
   };
 
